@@ -105,6 +105,9 @@
 
     <img src="Estou%20assistindo%20você.png" class="imagem-secreta-bg" alt="Seja minhas mãos">
 
+    <!-- Elemento de áudio -->
+    <audio id="audio348" src="348.mp3" preload="auto"></audio>
+
     <div class="gif-container">
         <img src="Comp-1_63-_1_.gif" alt="Observador">
     </div>
@@ -121,6 +124,7 @@
     <script>
         const inputBusca = document.getElementById('campoBusca');
         const mensagem = document.getElementById('mensagem');
+        const audio348 = document.getElementById('audio348');
 
         // Foca automaticamente no campo ao abrir a página
         inputBusca.focus();
@@ -137,6 +141,14 @@
             if (busca === "") {
                 mensagem.innerText = "O campo está vazio.";
                 mensagem.style.color = "orange";
+                return;
+            }
+
+            if (busca === "acatamento") {
+                audio348.currentTime = 0; // Reinicia caso já tenha tocado antes
+                audio348.play();
+                mensagem.innerText = "Chave aceita! Reproduzindo registro 348...";
+                mensagem.style.color = "#00ff00";
                 return;
             }
 
