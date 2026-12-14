@@ -105,8 +105,8 @@
 
     <img src="Estou%20assistindo%20você.png" class="imagem-secreta-bg" alt="Seja minhas mãos">
 
-    <!-- Elemento de áudio -->
-    <audio id="audio348" src="348.MP3" preload="auto"></audio>
+    <!-- Elemento de áudio dentro da pasta áudios -->
+    <audio id="audio348" src="áudios/348.mp3" preload="auto"></audio>
 
     <div class="gif-container">
         <img src="Comp-1_63-_1_.gif" alt="Observador">
@@ -125,6 +125,8 @@
         const inputBusca = document.getElementById('campoBusca');
         const mensagem = document.getElementById('mensagem');
         const audio348 = document.getElementById('audio348');
+
+        // Hash SHA-256 da palavra "acatamento"
         const HASH_ACATAMENTO = "41cbca694c5ef09b385dc3973d9818f54c9e24472e1103568bf43e612680f813";
 
         async function sha256(texto) {
@@ -160,9 +162,16 @@
 
             if (hashDigitado === HASH_ACATAMENTO) {
                 audio348.currentTime = 0;
-                audio348.play();
-                mensagem.innerText = "Chave aceita! Reproduzindo registro 348...";
-                mensagem.style.color = "#00ff00";
+                audio348.play()
+                    .then(() => {
+                        mensagem.innerText = "Chave aceita! Reproduzindo registro 348...";
+                        mensagem.style.color = "#00ff00";
+                    })
+                    .catch((erro) => {
+                        console.error("Erro ao tocar áudio:", erro);
+                        mensagem.innerText = "Chave aceita, mas falhou ao tocar áudios/348.mp3.";
+                        mensagem.style.color = "#ff4444";
+                    });
                 return;
             }
 
