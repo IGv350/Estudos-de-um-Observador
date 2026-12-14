@@ -105,9 +105,6 @@
 
     <img src="Estou%20assistindo%20você.png" class="imagem-secreta-bg" alt="Seja minhas mãos">
 
-    <!-- Elemento de áudio dentro da pasta áudios -->
-    <audio id="audio348" src="áudios/348.MP3" preload="auto"></audio>
-
     <div class="gif-container">
         <img src="Comp-1_63-_1_.gif" alt="Observador">
     </div>
@@ -124,16 +121,7 @@
     <script>
         const inputBusca = document.getElementById('campoBusca');
         const mensagem = document.getElementById('mensagem');
-        const audio348 = document.getElementById('audio348');
-        const HASH_ACAT = "41cbca694c5ef09b385dc3973d9818f54c9e24472e1103568bf43e612680f813";
-
-        async function sha256(texto) {
-            const encoder = new TextEncoder();
-            const data = encoder.encode(texto);
-            const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
-        }
+        let audioAtual = null;
 
         // Foca automaticamente no campo ao abrir a página
         inputBusca.focus();
@@ -156,41 +144,42 @@
             mensagem.innerText = "Processando requisição...";
             mensagem.style.color = "gray";
 
-            const hashDigitado = await sha256(busca);
-
-            if (hashDigitado === HASH_ACAT) {
-                audio348.currentTime = 0;
-                audio348.play()
-                    .then(() => {
-                        mensagem.innerText = "Chave aceita! Reproduzindo registro 348...";
-                        mensagem.style.color = "#00ff00";
-                    })
-                    .catch((erro) => {
-                        console.error("Erro ao tocar áudio:", erro);
-                        mensagem.innerText = "Chave aceita, mas falhou ao tocar áudios/348.mp3.";
-                        mensagem.style.color = "#ff4444";
-                    });
-                return;
-            }
-
-            // Procura silenciosamente se existe o arquivo HTML correspondente na sua hospedagem
-            fetch(busca + ".html", { method: 'HEAD' })
-            .then(response => {
-                if (response.ok) {
+            try {
+                // 1. Verifica se existe uma página HTML correspondente
+                const resHtml = await fetch(busca + ".html", { method: 'HEAD' });
+                if (resHtml.ok) {
                     mensagem.innerText = "Chave aceita! Objeto de estudo identificado.";
                     mensagem.style.color = "#00ff00";
                     setTimeout(() => {
                         window.location.href = busca + ".html";
                     }, 800);
-                } else {
-                    mensagem.innerText = "Objeto não identificado. Tente novamente!";
-                    mensagem.style.color = "#ff4444";
+                    return;
                 }
-            })
-            .catch(() => {
+
+                // 2. Se não houver HTML, verifica se existe um áudio na pasta áudios/
+                const caminhoAudio = "áudios/" + busca + ".MP3";
+                const resAudio = await fetch(caminhoAudio, { method: 'HEAD' });
+                if (resAudio.ok) {
+                    if (audioAtual) {
+                        audioAtual.pause();
+                        audioAtual.currentTime = 0;
+                    }
+                    audioAtual = new Audio(caminhoAudio);
+                    await audioAtual.play();
+                    mensagem.innerText = "Chave aceita! Reproduzindo registro de áudio...";
+                    mensagem.style.color = "#00ff00";
+                    return;
+                }
+
+                // 3. Nenhum arquivo encontrado
                 mensagem.innerText = "Objeto não identificado. Tente novamente!";
                 mensagem.style.color = "#ff4444";
-            });
+
+            } catch (erro) {
+                console.error("Erro ao verificar palavra-chave:", erro);
+                mensagem.innerText = "Objeto não identificado. Tente novamente!";
+                mensagem.style.color = "#ff4444";
+            }
         }
     </script>
 </body>
