@@ -1,78 +1,10 @@
-<script>
-        const digitos = document.querySelectorAll('.digito-cofre');
-        const mensagem = document.getElementById('mensagem');
-
-        // Foca automaticamente no primeiro campo ao carregar
-        digitos[0].focus();
-
-        // Função SHA-256 para esconder a senha do Inspetor (F12)
-        async function gerarHash(texto) {
-            const msgBuffer = new TextEncoder().encode(texto);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-        }
-
-        // Lógica de digitação e navegação nos quadradinhos
-        digitos.forEach((input, index) => {
-            // Pula para o próximo campo automaticamente ao digitar
-            input.addEventListener('input', (e) => {
-                if (e.target.value.length === 1 && index < digitos.length - 1) {
-                    digitos[index + 1].focus();
-                }
-            });
-
-            // Monitora as teclas pressionadas (Backspace e Enter)
-            input.addEventListener('keydown', (e) => {
-                // Permite apagar e voltar para o campo anterior
-                if (e.key === "Backspace" && e.target.value === "" && index > 0) {
-                    digitos[index - 1].focus();
-                }
-                
-                // Se pressionar Enter em qualquer campo, processa a senha
-                if (e.key === "Enter") {
-                    verificarSenha();
-                }
-            });
-        });
-
-        async function verificarSenha() {
-            let senhaDigitada = "";
-            digitos.forEach(input => senhaDigitada += input.value);
-
-            // Verifica se o jogador preencheu os 4 dígitos antes de validar
-            if (senhaDigitada.length < 4) {
-                mensagem.innerText = "Insira a combinação completa de 4 dígitos.";
-                mensagem.style.color = "orange";
-                return;
-            }
-
-            mensagem.innerText = "Processando requisição...";
-            mensagem.style.color = "gray";
-
-            const hashSenha = await gerarHash(senhaDigitada);
-
-            // O hash abaixo corresponde à senha "2707" criptografada
-            if (hashSenha === "ceb43f4b6a9e1cb4659a433604f3287df1f6cb7980e03a95029472304859f518") {
-                mensagem.innerText = "Combinação aceita. Descriptografando arquivo...";
-                mensagem.style.color = "#00ff00";
-                
-                setTimeout(() => {
-                    window.location.href = "https://youtu.be/Xohu3ibYpk4";
-                }, 1000);
-            } else {
-                mensagem.innerText = "Combinação incorreta. Acesso negado.";
-                mensagem.style.color = "#ff4444";
-                setTimeout(() => {
-                    limparCofre();
-                }, 800);
-            }
-        }
-
-        function limparCofre() {
-            digitos.forEach(input => input.value = "");
-            mensagem.innerText = "Aguardando combinação...";
-            mensagem.style.color = "yellow";
-            digitos[0].focus();
-        }
-    </script>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="refresh" content="0; url=https://youtu.be/Xohu3ibYpk4">
+    <title>Processando...</title>
+</head>
+<body style="background-color: black;">
+</body>
+</html>
